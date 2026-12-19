@@ -1,0 +1,801 @@
+package drinkadvisor.kb;
+
+import java.util.Arrays;
+import java.util.List;
+import drinkadvisor.ui.GuiBridge;
+
+global GuiBridge gui;
+
+declare enum QuestionId
+    WHO_WITH("Z kim wychodzisz na drinka?"),
+    BOSS_INVITED_YOU("Czy to szef zaprosił Cię na drinka?"),
+    CELEBRATING("Czy coś świętujecie?"),
+    WORRIED_IN_TROUBLE("Czy obawiasz się, że masz kłopoty?"),
+    WILL_TALK_BACK("Czy zamierzasz się odszczekiwać?"),
+    BOSS_WANTS_BED("Czy szef lub szefowa próbuje się z Tobą przespać?"),
+    ASKING_FOR_RAISE("Czy chcesz poprosić o podwyżkę?"),
+    JUST_PROMOTION("Czy chodzi Ci tylko o awans?"),
+    SEDUCING_BOSS("Czy próbujesz uwieść szefa lub szefową?"),
+    SURE_GOOD_IDEA("Czy na pewno to dobry pomysł?"),
+    COLLEAGUE_PURPOSE("W jakim celu idziecie na drinka? (zaznacz wszystkie pasujące powody)"),
+    EXPENSABLE("Czy te drinki da się rozliczyć jako koszty służbowe?"),
+    COMPANION_MALE("Czy Twój towarzysz to mężczyzna?"),
+    GIRLS_NIGHT("Czy to babski wieczór?"),
+    ABOUT_TO_BE_FIRED("Czy grozi Ci zwolnienie?"),
+    SCHEMING_PROMOTION("Czy po prostu knujesz w sprawie awansu?"),
+    PERSON_CAN_HELP("Czy ta osoba może Ci pomóc?"),
+    BECOMES_BITCHFEST("Czy spotkanie zamieni się w festiwal obgadywania innych?"),
+    INVITED_YOU_OUT("Czy ta osoba sama zaprosiła Cię na drinka?"),
+    CAN_HANDLE_TRUTH("Czy ta osoba zniesie prawdę?"),
+    PERFORMANCE_WARNING("Czy to ostrzeżenie dotyczące wyników w pracy?"),
+    PRONE_TO_CRYING("Czy ta osoba jest płaczliwa?"),
+    OFFICIAL_FUNCTION("Czy to oficjalne wydarzenie firmowe?"),
+    LIKE_THESE_PEOPLE("Czy lubisz tych ludzi?"),
+    CAN_WRITE_OFF("Czy możesz to wrzucić w koszty?"),
+    OCCASION("Co to za okazja?"),
+    MAJOR_CELEBRATION("Czy to ważne święto lub jubileusz?"),
+    CAN_GET_WASTED("Czy możesz sobie spokojnie pozwolić na upicie się?"),
+    FRIDAY_NIGHT("Czy to piątkowy wieczór?"),
+    LONG_TERM_JOB("Czy planujesz pracować tu długo?"),
+    LIKE_THIS_PERSON("Czy lubisz tę osobę?"),
+    CLOSING_DEAL("Czy próbujesz sfinalizować transakcję?"),
+    SCHMOOZING("Czy zabiegasz o względy, by zostać na radarze tej osoby?"),
+    EXPENSE_ACCOUNT_BIG("Czy Twój budżet reprezentacyjny jest duży?"),
+    DINNER_AFTER("Czy po drinkach musisz zabrać ich na kolację?"),
+    BIG_DRINKER("Czy ta osoba dużo pije?"),
+    OBLIGED_TO_KEEP_UP("Czy czujesz się zobowiązany dotrzymać jej kroku?"),
+    IS_MORMON("Czy ta osoba jest mormonem?"),
+    HAVE_A_LIFE("Czy masz życie poza pracą?");
+    text : String;
+end
+
+declare enum OptionId
+    YES("Tak"),
+    NO("Nie"),
+    SO_SO("Tak sobie"),
+    BOSS("Z szefem lub szefową"),
+    COLLEAGUE("Z kolegą lub koleżanką z pracy"),
+    GROUP("Z grupą osób"),
+    CLIENT_CONTACT("Z klientem lub kontaktem biznesowym"),
+    TO_GRIPE("Pożalić się na pracę"),
+    TO_ASK_ADVICE("Poprosić o radę"),
+    TO_GIVE_ADVICE("Udzielić rady"),
+    PERFORMANCE_REWARD("Nagroda za wyniki w pracy"),
+    HOLIDAY_PARTY("Impreza świąteczna"),
+    GOING_AWAY_PARTY("Impreza pożegnalna");
+    text : String;
+end
+
+declare enum SelectionType
+    RADIO_BUTTON("wybór jednokrotny"),
+    CHECK_BOX("wybór wielokrotny");
+    description : String;
+end
+
+declare enum ConclusionId
+    MARTINI("Martini", "Kto zamawia martini z wódką, zwykle ma w tym jakiś cel – zauważa mixolog Damon Boelte: żeby się upić. Barmani są zgodni w jednym: prawdziwe martini robi się z ginu, nie z wódki."),
+    WINE("Wino", "Wino nie wzbudza podejrzeń o ukryte intencje, o ile nie zamawiasz drogiej butelki. Chcesz zabłysnąć czymś nietuzinkowym? Sięgnij po białe lub czerwone wino austriackie: czerwone są zbliżone do burgundzkich, a białe do niemieckich."),
+    BEER("Piwo", "Piwo to przyjazny gest. Zrezygnuj z mainstreamowych marek i wybierz piwo z lokalnego mikrobrowaru – radzi mixolog Jayson Wilde."),
+    BUBBLY("Bąbelki", "Na świętowanie najlepiej pasuje musujące wino, np. szampan od małego winiarza (typu grower, jak Egly-Ouriet). Takie wina są jakościowo świetne, a przy tym rozsądne cenowo, więc oszczędzą Twój budżet."),
+    FANCY_COCKTAIL("Wymyślny koktajl", "Wymyślny (często słodki) koktajl sugeruje, że niedługo zamykasz spotkanie. Wyrafinowany wybór to negroni – koktajl z ginu, campari i wermutu, który Wilde uważa za koktajl doskonały."),
+    HIGHBALL("Highball (long drink)", "Jeśli chcesz posiedzieć dłużej, zamów alkohol z bezalkoholowym dodatkiem, np. gin z tonikiem. Unikaj rumu z colą i whiskey z colą – według Wilde’a to napoje nastolatków."),
+    LOWBALL("Lowball (na lodzie)", "Szkocka i bourbon z lodem są popularne wśród mężczyzn, więc zamówienie ich przez kobietę to mocny gest władzy – mówi Boelte. Pytanie, czy za barem są whiskey z małych partii, to dobry ruch dla każdej płci."),
+    NON_ALCOHOLIC("Napój bezalkoholowy", "Gdy nie chcesz pić, poproś o dorosłą sodę – umówione hasło barmanów na coś w rodzaju Shirley Temple. Większość barmanów z przyjemnością wykaże się kreatywnością przy takich napojach."),
+    STOP_OFFICE("STOP: załatw to w biurze", "O podwyżkę lub awans pytaj w biurze, a nie przy drinku."),
+    STOP_GET_A_LIFE("STOP: zdobądź życie", "Drink z klientem nie zastąpi życia poza pracą. Zdobądź je."),
+    STOP_NOT_HONEST("STOP: nie jesteś szczery", "Nie jesteś szczery. Spróbuj jeszcze raz.");
+    title : String;
+    description : String;
+end
+
+declare enum UiText
+    APP_TITLE("Wykres drinków po pracy – system ekspertowy"),
+    HEADER_SUBTITLE("Odpowiedz na pytania, a system podpowie, co zamówić."),
+    HISTORY_TITLE("Dotychczasowe odpowiedzi"),
+    HINT_SINGLE("Wybierz jedną odpowiedź"),
+    HINT_MULTI("Zaznacz wszystkie pasujące odpowiedzi"),
+    BUTTON_NEXT("Dalej"),
+    RESULT_TITLE("Zamów:"),
+    BUTTON_RESTART("Zacznij od nowa"),
+    BUTTON_EXIT("Zakończ");
+    text : String;
+end
+
+declare Question
+    id : QuestionId
+    selection : SelectionType
+    options : List
+    defaultOption : OptionId
+end
+
+declare Reply
+    question : QuestionId
+    selected : List
+end
+
+declare Answer
+    question : QuestionId
+    option : OptionId
+end
+
+declare Recommendation
+    conclusion : ConclusionId
+end
+
+function Question newQuestion(QuestionId id, SelectionType selection, List options) {
+    return new Question(id, selection, options, null);
+}
+
+function Question yesNo(QuestionId id) {
+    return new Question(id, SelectionType.RADIO_BUTTON, Arrays.asList(OptionId.YES, OptionId.NO), null);
+}
+
+function java.util.Map uiTexts() {
+    java.util.Map texts = new java.util.HashMap();
+    for (UiText t : UiText.values()) {
+        texts.put(t.name(), t.getText());
+    }
+    return texts;
+}
+
+function List askUser(Question q, GuiBridge gui) {
+    gui.setTexts(uiTexts());
+    List labels = new java.util.ArrayList();
+    for (Object o : q.getOptions()) {
+        labels.add(((OptionId) o).getText());
+    }
+    return gui.ask(q.getId().getText(), q.getSelection().name(), labels, q.getOptions(), q.getDefaultOption());
+}
+
+rule "Zadaj pytanie użytkownikowi"
+when
+    $q : Question()
+then
+    insert(new Reply($q.getId(), askUser($q, gui)));
+end
+
+rule "Zapisz wybraną opcję jako odpowiedź"
+when
+    Reply($id : question, $selected : selected)
+    $o : OptionId() from $selected
+then
+    insert(new Answer($id, $o));
+end
+
+rule "Pokaż rekomendację"
+salience -100
+when
+    Recommendation($c : conclusion)
+then
+    gui.showResult($c.getTitle(), $c.getDescription());
+end
+
+rule "Pytanie startowe"
+when
+    not Question(id == QuestionId.WHO_WITH)
+then
+    insert(newQuestion(QuestionId.WHO_WITH, SelectionType.RADIO_BUTTON, Arrays.asList(OptionId.BOSS, OptionId.COLLEAGUE, OptionId.GROUP, OptionId.CLIENT_CONTACT)));
+end
+
+rule "Pytanie BOSS_INVITED_YOU po WHO_WITH=BOSS"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+then
+    insert(yesNo(QuestionId.BOSS_INVITED_YOU));
+end
+
+rule "Pytanie COLLEAGUE_PURPOSE po WHO_WITH=COLLEAGUE"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+then
+    insert(newQuestion(QuestionId.COLLEAGUE_PURPOSE, SelectionType.CHECK_BOX, Arrays.asList(OptionId.TO_GRIPE, OptionId.TO_ASK_ADVICE, OptionId.TO_GIVE_ADVICE)));
+end
+
+rule "Pytanie OFFICIAL_FUNCTION po WHO_WITH=GROUP"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+then
+    insert(yesNo(QuestionId.OFFICIAL_FUNCTION));
+end
+
+rule "Pytanie CLOSING_DEAL po WHO_WITH=CLIENT_CONTACT"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT)
+then
+    insert(yesNo(QuestionId.CLOSING_DEAL));
+end
+
+rule "Pytanie CELEBRATING po WHO_WITH=BOSS, BOSS_INVITED_YOU=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.BOSS_INVITED_YOU, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.CELEBRATING));
+end
+
+rule "Pytanie ASKING_FOR_RAISE po WHO_WITH=BOSS, BOSS_INVITED_YOU=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.BOSS_INVITED_YOU, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.ASKING_FOR_RAISE));
+end
+
+rule "Pytanie WORRIED_IN_TROUBLE po WHO_WITH=BOSS, CELEBRATING=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.CELEBRATING, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.WORRIED_IN_TROUBLE));
+end
+
+rule "Pytanie WILL_TALK_BACK po WHO_WITH=BOSS, WORRIED_IN_TROUBLE=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.WORRIED_IN_TROUBLE, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.WILL_TALK_BACK));
+end
+
+rule "Pytanie BOSS_WANTS_BED (kilka dróg)"
+when
+    ( ( Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS) and Answer(question == QuestionId.WORRIED_IN_TROUBLE, option == OptionId.NO) )
+      or ( Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS) and Answer(question == QuestionId.SEDUCING_BOSS, option == OptionId.NO) ) )
+    not Question(id == QuestionId.BOSS_WANTS_BED)
+then
+    insert(yesNo(QuestionId.BOSS_WANTS_BED));
+end
+
+rule "Pytanie JUST_PROMOTION po WHO_WITH=BOSS, ASKING_FOR_RAISE=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.ASKING_FOR_RAISE, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.JUST_PROMOTION));
+end
+
+rule "Pytanie SEDUCING_BOSS po WHO_WITH=BOSS, JUST_PROMOTION=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.JUST_PROMOTION, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.SEDUCING_BOSS));
+end
+
+rule "Pytanie SURE_GOOD_IDEA po WHO_WITH=BOSS, SEDUCING_BOSS=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.SEDUCING_BOSS, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.SURE_GOOD_IDEA));
+end
+
+rule "Pytanie EXPENSABLE po COLLEAGUE_PURPOSE=TO_GRIPE"
+when
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+then
+    insert(yesNo(QuestionId.EXPENSABLE));
+end
+
+rule "Pytanie ABOUT_TO_BE_FIRED po COLLEAGUE_PURPOSE=TO_ASK_ADVICE"
+when
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+then
+    insert(yesNo(QuestionId.ABOUT_TO_BE_FIRED));
+end
+
+rule "Pytanie INVITED_YOU_OUT po COLLEAGUE_PURPOSE=TO_GIVE_ADVICE"
+when
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+then
+    insert(yesNo(QuestionId.INVITED_YOU_OUT));
+end
+
+rule "Pytanie COMPANION_MALE po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GRIPE, EXPENSABLE=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+    Answer(question == QuestionId.EXPENSABLE, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.COMPANION_MALE));
+end
+
+rule "Pytanie GIRLS_NIGHT po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GRIPE, COMPANION_MALE=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+    Answer(question == QuestionId.COMPANION_MALE, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.GIRLS_NIGHT));
+end
+
+rule "Pytanie SCHEMING_PROMOTION po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_ASK_ADVICE, ABOUT_TO_BE_FIRED=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+    Answer(question == QuestionId.ABOUT_TO_BE_FIRED, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.SCHEMING_PROMOTION));
+end
+
+rule "Pytanie PERSON_CAN_HELP po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_ASK_ADVICE, SCHEMING_PROMOTION=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+    Answer(question == QuestionId.SCHEMING_PROMOTION, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.PERSON_CAN_HELP));
+end
+
+rule "Pytanie BECOMES_BITCHFEST (kilka dróg)"
+when
+    ( ( Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE) and Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE) and Answer(question == QuestionId.SCHEMING_PROMOTION, option == OptionId.NO) )
+      or ( Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE) and Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE) and Answer(question == QuestionId.PERSON_CAN_HELP, option == OptionId.NO) ) )
+    not Question(id == QuestionId.BECOMES_BITCHFEST)
+then
+    insert(yesNo(QuestionId.BECOMES_BITCHFEST));
+end
+
+rule "Pytanie CAN_HANDLE_TRUTH po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GIVE_ADVICE, INVITED_YOU_OUT=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+    Answer(question == QuestionId.INVITED_YOU_OUT, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.CAN_HANDLE_TRUTH));
+end
+
+rule "Pytanie PERFORMANCE_WARNING po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GIVE_ADVICE, INVITED_YOU_OUT=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+    Answer(question == QuestionId.INVITED_YOU_OUT, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.PERFORMANCE_WARNING));
+end
+
+rule "Pytanie PRONE_TO_CRYING (kilka dróg)"
+when
+    ( ( Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE) and Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE) and Answer(question == QuestionId.CAN_HANDLE_TRUTH, option == OptionId.NO) )
+      or ( Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE) and Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE) and Answer(question == QuestionId.PERFORMANCE_WARNING, option == OptionId.YES) ) )
+    not Question(id == QuestionId.PRONE_TO_CRYING)
+then
+    insert(yesNo(QuestionId.PRONE_TO_CRYING));
+end
+
+rule "Pytanie OCCASION (kilka dróg)"
+when
+    ( ( Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP) and Answer(question == QuestionId.OFFICIAL_FUNCTION, option == OptionId.YES) )
+      or ( Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP) and Answer(question == QuestionId.LIKE_THESE_PEOPLE, option == OptionId.YES) ) )
+    not Question(id == QuestionId.OCCASION)
+then
+    insert(newQuestion(QuestionId.OCCASION, SelectionType.RADIO_BUTTON, Arrays.asList(OptionId.PERFORMANCE_REWARD, OptionId.HOLIDAY_PARTY, OptionId.GOING_AWAY_PARTY)));
+end
+
+rule "Pytanie LIKE_THESE_PEOPLE po WHO_WITH=GROUP, OFFICIAL_FUNCTION=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.OFFICIAL_FUNCTION, option == OptionId.NO)
+then
+    insert(newQuestion(QuestionId.LIKE_THESE_PEOPLE, SelectionType.RADIO_BUTTON, Arrays.asList(OptionId.YES, OptionId.NO, OptionId.SO_SO)));
+end
+
+rule "Pytanie CAN_WRITE_OFF po WHO_WITH=GROUP, LIKE_THESE_PEOPLE=SO_SO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.LIKE_THESE_PEOPLE, option == OptionId.SO_SO)
+then
+    insert(yesNo(QuestionId.CAN_WRITE_OFF));
+end
+
+rule "Pytanie MAJOR_CELEBRATION po WHO_WITH=GROUP, OCCASION=PERFORMANCE_REWARD"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.OCCASION, option == OptionId.PERFORMANCE_REWARD)
+then
+    insert(yesNo(QuestionId.MAJOR_CELEBRATION));
+end
+
+rule "Pytanie CAN_GET_WASTED (kilka dróg)"
+when
+    ( ( Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP) and Answer(question == QuestionId.OCCASION, option == OptionId.HOLIDAY_PARTY) )
+      or ( Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP) and Answer(question == QuestionId.MAJOR_CELEBRATION, option == OptionId.YES) ) )
+    not Question(id == QuestionId.CAN_GET_WASTED)
+then
+    insert(yesNo(QuestionId.CAN_GET_WASTED));
+end
+
+rule "Pytanie LIKE_THIS_PERSON po WHO_WITH=GROUP, OCCASION=GOING_AWAY_PARTY"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.OCCASION, option == OptionId.GOING_AWAY_PARTY)
+then
+    insert(yesNo(QuestionId.LIKE_THIS_PERSON));
+end
+
+rule "Pytanie FRIDAY_NIGHT po WHO_WITH=GROUP, CAN_GET_WASTED=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.CAN_GET_WASTED, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.FRIDAY_NIGHT));
+end
+
+rule "Pytanie LONG_TERM_JOB po WHO_WITH=GROUP, FRIDAY_NIGHT=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.FRIDAY_NIGHT, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.LONG_TERM_JOB));
+end
+
+rule "Pytanie SCHMOOZING (kilka dróg)"
+when
+    ( ( Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP) and Answer(question == QuestionId.LIKE_THIS_PERSON, option == OptionId.NO) )
+      or ( Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT) and Answer(question == QuestionId.CLOSING_DEAL, option == OptionId.NO) ) )
+    not Question(id == QuestionId.SCHMOOZING)
+then
+    insert(yesNo(QuestionId.SCHMOOZING));
+end
+
+rule "Pytanie EXPENSE_ACCOUNT_BIG po WHO_WITH=CLIENT_CONTACT, CLOSING_DEAL=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT)
+    Answer(question == QuestionId.CLOSING_DEAL, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.EXPENSE_ACCOUNT_BIG));
+end
+
+rule "Pytanie DINNER_AFTER po WHO_WITH=CLIENT_CONTACT, EXPENSE_ACCOUNT_BIG=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT)
+    Answer(question == QuestionId.EXPENSE_ACCOUNT_BIG, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.DINNER_AFTER));
+end
+
+rule "Pytanie BIG_DRINKER po SCHMOOZING=YES"
+when
+    Answer(question == QuestionId.SCHMOOZING, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.BIG_DRINKER));
+end
+
+rule "Pytanie HAVE_A_LIFE po SCHMOOZING=NO"
+when
+    Answer(question == QuestionId.SCHMOOZING, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.HAVE_A_LIFE));
+end
+
+rule "Pytanie OBLIGED_TO_KEEP_UP po BIG_DRINKER=YES"
+when
+    Answer(question == QuestionId.BIG_DRINKER, option == OptionId.YES)
+then
+    insert(yesNo(QuestionId.OBLIGED_TO_KEEP_UP));
+end
+
+rule "Pytanie IS_MORMON po BIG_DRINKER=NO"
+when
+    Answer(question == QuestionId.BIG_DRINKER, option == OptionId.NO)
+then
+    insert(yesNo(QuestionId.IS_MORMON));
+end
+
+rule "Wniosek BUBBLY po WHO_WITH=BOSS, CELEBRATING=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.CELEBRATING, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.BUBBLY));
+end
+
+rule "Wniosek NON_ALCOHOLIC po WHO_WITH=BOSS, WILL_TALK_BACK=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.WILL_TALK_BACK, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.NON_ALCOHOLIC));
+end
+
+rule "Wniosek WINE po WHO_WITH=BOSS, WILL_TALK_BACK=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.WILL_TALK_BACK, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek NON_ALCOHOLIC po WHO_WITH=BOSS, BOSS_WANTS_BED=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.BOSS_WANTS_BED, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.NON_ALCOHOLIC));
+end
+
+rule "Wniosek WINE po WHO_WITH=BOSS, BOSS_WANTS_BED=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.BOSS_WANTS_BED, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek STOP_OFFICE po WHO_WITH=BOSS, ASKING_FOR_RAISE=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.ASKING_FOR_RAISE, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.STOP_OFFICE));
+end
+
+rule "Wniosek STOP_OFFICE po WHO_WITH=BOSS, JUST_PROMOTION=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.JUST_PROMOTION, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.STOP_OFFICE));
+end
+
+rule "Wniosek FANCY_COCKTAIL po WHO_WITH=BOSS, SURE_GOOD_IDEA=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.SURE_GOOD_IDEA, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.FANCY_COCKTAIL));
+end
+
+rule "Wniosek MARTINI po WHO_WITH=BOSS, SURE_GOOD_IDEA=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.BOSS)
+    Answer(question == QuestionId.SURE_GOOD_IDEA, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.MARTINI));
+end
+
+rule "Wniosek BEER po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GRIPE, EXPENSABLE=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+    Answer(question == QuestionId.EXPENSABLE, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.BEER));
+end
+
+rule "Wniosek LOWBALL po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GRIPE, COMPANION_MALE=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+    Answer(question == QuestionId.COMPANION_MALE, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.LOWBALL));
+end
+
+rule "Wniosek FANCY_COCKTAIL po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GRIPE, GIRLS_NIGHT=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+    Answer(question == QuestionId.GIRLS_NIGHT, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.FANCY_COCKTAIL));
+end
+
+rule "Wniosek BEER po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GRIPE, GIRLS_NIGHT=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GRIPE)
+    Answer(question == QuestionId.GIRLS_NIGHT, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.BEER));
+end
+
+rule "Wniosek MARTINI po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_ASK_ADVICE, ABOUT_TO_BE_FIRED=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+    Answer(question == QuestionId.ABOUT_TO_BE_FIRED, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.MARTINI));
+end
+
+rule "Wniosek WINE po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_ASK_ADVICE, PERSON_CAN_HELP=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+    Answer(question == QuestionId.PERSON_CAN_HELP, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek BEER po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_ASK_ADVICE, BECOMES_BITCHFEST=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+    Answer(question == QuestionId.BECOMES_BITCHFEST, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.BEER));
+end
+
+rule "Wniosek HIGHBALL po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_ASK_ADVICE, BECOMES_BITCHFEST=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_ASK_ADVICE)
+    Answer(question == QuestionId.BECOMES_BITCHFEST, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.HIGHBALL));
+end
+
+rule "Wniosek WINE po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GIVE_ADVICE, CAN_HANDLE_TRUTH=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+    Answer(question == QuestionId.CAN_HANDLE_TRUTH, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek LOWBALL po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GIVE_ADVICE, PERFORMANCE_WARNING=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+    Answer(question == QuestionId.PERFORMANCE_WARNING, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.LOWBALL));
+end
+
+rule "Wniosek MARTINI po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GIVE_ADVICE, PRONE_TO_CRYING=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+    Answer(question == QuestionId.PRONE_TO_CRYING, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.MARTINI));
+end
+
+rule "Wniosek FANCY_COCKTAIL po WHO_WITH=COLLEAGUE, COLLEAGUE_PURPOSE=TO_GIVE_ADVICE, PRONE_TO_CRYING=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.COLLEAGUE)
+    Answer(question == QuestionId.COLLEAGUE_PURPOSE, option == OptionId.TO_GIVE_ADVICE)
+    Answer(question == QuestionId.PRONE_TO_CRYING, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.FANCY_COCKTAIL));
+end
+
+rule "Wniosek FANCY_COCKTAIL po WHO_WITH=GROUP, LIKE_THESE_PEOPLE=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.LIKE_THESE_PEOPLE, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.FANCY_COCKTAIL));
+end
+
+rule "Wniosek LOWBALL po WHO_WITH=GROUP, CAN_WRITE_OFF=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.CAN_WRITE_OFF, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.LOWBALL));
+end
+
+rule "Wniosek BEER po WHO_WITH=GROUP, CAN_WRITE_OFF=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.CAN_WRITE_OFF, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.BEER));
+end
+
+rule "Wniosek HIGHBALL po WHO_WITH=GROUP, MAJOR_CELEBRATION=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.MAJOR_CELEBRATION, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.HIGHBALL));
+end
+
+rule "Wniosek WINE po WHO_WITH=GROUP, CAN_GET_WASTED=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.CAN_GET_WASTED, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek MARTINI po WHO_WITH=GROUP, FRIDAY_NIGHT=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.FRIDAY_NIGHT, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.MARTINI));
+end
+
+rule "Wniosek BUBBLY po WHO_WITH=GROUP, LONG_TERM_JOB=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.LONG_TERM_JOB, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.BUBBLY));
+end
+
+rule "Wniosek MARTINI po WHO_WITH=GROUP, LONG_TERM_JOB=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.LONG_TERM_JOB, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.MARTINI));
+end
+
+rule "Wniosek BUBBLY po WHO_WITH=GROUP, LIKE_THIS_PERSON=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.GROUP)
+    Answer(question == QuestionId.LIKE_THIS_PERSON, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.BUBBLY));
+end
+
+rule "Wniosek FANCY_COCKTAIL po WHO_WITH=CLIENT_CONTACT, EXPENSE_ACCOUNT_BIG=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT)
+    Answer(question == QuestionId.EXPENSE_ACCOUNT_BIG, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.FANCY_COCKTAIL));
+end
+
+rule "Wniosek MARTINI po WHO_WITH=CLIENT_CONTACT, DINNER_AFTER=YES"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT)
+    Answer(question == QuestionId.DINNER_AFTER, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.MARTINI));
+end
+
+rule "Wniosek WINE po WHO_WITH=CLIENT_CONTACT, DINNER_AFTER=NO"
+when
+    Answer(question == QuestionId.WHO_WITH, option == OptionId.CLIENT_CONTACT)
+    Answer(question == QuestionId.DINNER_AFTER, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek HIGHBALL po OBLIGED_TO_KEEP_UP=YES"
+when
+    Answer(question == QuestionId.OBLIGED_TO_KEEP_UP, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.HIGHBALL));
+end
+
+rule "Wniosek FANCY_COCKTAIL po OBLIGED_TO_KEEP_UP=NO"
+when
+    Answer(question == QuestionId.OBLIGED_TO_KEEP_UP, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.FANCY_COCKTAIL));
+end
+
+rule "Wniosek NON_ALCOHOLIC po IS_MORMON=YES"
+when
+    Answer(question == QuestionId.IS_MORMON, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.NON_ALCOHOLIC));
+end
+
+rule "Wniosek WINE po IS_MORMON=NO"
+when
+    Answer(question == QuestionId.IS_MORMON, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.WINE));
+end
+
+rule "Wniosek STOP_GET_A_LIFE po HAVE_A_LIFE=NO"
+when
+    Answer(question == QuestionId.HAVE_A_LIFE, option == OptionId.NO)
+then
+    insert(new Recommendation(ConclusionId.STOP_GET_A_LIFE));
+end
+
+rule "Wniosek STOP_NOT_HONEST po HAVE_A_LIFE=YES"
+when
+    Answer(question == QuestionId.HAVE_A_LIFE, option == OptionId.YES)
+then
+    insert(new Recommendation(ConclusionId.STOP_NOT_HONEST));
+end
